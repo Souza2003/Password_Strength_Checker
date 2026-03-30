@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python tests.py
+
+      - name: Smoke-test CLI (weak password → exit code 2)
+        run: |
+          python checker.py "abc" --no-breach
+          if [ $? -ne 2 ]; then echo "Expected exit code 2 for weak password"; exit 1; fi
+
+      - name: Smoke-test CLI (strong password → exit code 0)
+        run: |
+          python checker.py "Xk9#mQpZ!vNw2\$Lj" --no-breach
+          if [ $? -ne 0 ]; then echo "Expected exit code 0 for strong password"; exit 1; fi
+
+      - name: Smoke-test CLI JSON output
+        run: |
+          python checker.py "TestPassword123!" --no-breach --json | python -m json.tool > /dev/null
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: pip install ruff
+      - name: Run ruff
+        run: ruff check checker.py app.py tests.py
