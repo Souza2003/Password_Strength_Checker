@@ -12,7 +12,10 @@ A Python tool that analyses password security using entropy calculation, pattern
 
 ![Streamlit UI](docs/screenshot.png)
 
-> *Replace `docs/screenshot.png` with a real screenshot after running `streamlit run app.py`.*
+> <img width="1292" height="823" alt="Screenshot 2026-03-30 073445" src="https://github.com/user-attachments/assets/3f720309-166c-430f-8277-df9ee72a013c" />
+
+> <img width="1314" height="810" alt="Screenshot 2026-03-30 073519" src="https://github.com/user-attachments/assets/bceb80cb-c793-4ee7-910b-2ac28a1f0a52" />
+
 
 ---
 
